@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup Manager 2026</title>
+<style>
+:root {
+  --bg: #0B0E14;
+  --bg-card: #12161F;
+  --bg-hover: #1A1F2E;
+  --bg-input: #0E1118;
+  --border: #252A36;
+  --border-light: #1E2330;
+  --gold: #C9A84E;
+  --gold-dim: #7D6A32;
+  --gold-bright: #E4C86A;
+  --text: #EEF0F4;
+  --text-sec: #8F96A6;
+  --text-muted: #5B6170;
+  --green: #3DD68C;
+  --red: #F04444;
+  --yellow: #FFB020;
+  --blue: #4B8BF5;
+  --font: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── TITLE SCREEN ─── */
+.title-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; text-align: center; padding: 2rem;
+  background: radial-gradient(ellipse at 50% 40%, rgba(201,168,78,0.06) 0%, transparent 60%);
+}
+.title-trophy { font-size: 4rem; margin-bottom: 1.5rem; filter: drop-shadow(0 0 30px rgba(201,168,78,0.3)); }
+.title-main {
+  font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800;
+  letter-spacing: -0.02em; line-height: 1.05;
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.title-sub {
+  font-size: 1rem; color: var(--text-sec); letter-spacing: 0.25em;
+  text-transform: uppercase; margin-top: 0.5rem; font-weight: 500;
+}
+.title-desc {
+  color: var(--text-muted); font-size: 0.9rem; max-width: 420px; line-height: 1.6;
+  margin-top: 1.5rem;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1.75rem; border-radius: 6px; font-family: var(--font);
+  font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; cursor: pointer; border: none;
+  transition: all 0.2s ease; white-space: nowrap;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+  color: #0B0E14; box-shadow: 0 4px 20px rgba(201,168,78,0.25);
+}
+.btn-gold:hover { box-shadow: 0 6px 28px rgba(201,168,78,0.4); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent; color: var(--gold); border: 1px solid var(--gold-dim);
+}
+.btn-outline:hover { background: rgba(201,168,78,0.08); border-color: var(--gold); }
+.btn-sm { padding: 0.5rem 1rem; font-size: 0.75rem; }
+.btn-danger { background: var(--red); color: white; }
+.btn-success { background: var(--green); color: #0B0E14; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+.mt-2 { margin-top: 2rem; }
+.mt-1 { margin-top: 1rem; }
+
+/* ─── TEAM SELECT ─── */
+.screen-header {
+  text-align: center; padding: 2rem 1.5rem 1rem;
+}
+.screen-header h2 {
+  font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em;
+}
+.screen-header p { color: var(--text-sec); font-size: 0.85rem; margin-top: 0.3rem; }
+.team-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px; padding: 0 1.5rem 6rem; max-width: 1100px; margin: 0 auto;
+}
+.team-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 1rem; cursor: pointer;
+  transition: all 0.15s ease; display: flex; align-items: center; gap: 0.75rem;
+}
+.team-card:hover { background: var(--bg-hover); border-color: var(--gold-dim); }
+.team-card.selected { border-color: var(--gold); background: rgba(201,168,78,0.06); box-shadow: 0 0 0 1px var(--gold); }
+.team-flag { font-size: 1.8rem; flex-shrink: 0; }
+.team-info { flex: 1; min-width: 0; }
+.team-name { font-weight: 600; font-size: 0.9rem; }
+.team-rating { font-size: 0.75rem; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+.team-stars { color: var(--gold); font-size: 0.7rem; }
+.confirm-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(11,14,20,0.95); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border); padding: 1rem;
+  display: flex; justify-content: center; gap: 1rem; align-items: center;
+  z-index: 100; transform: translateY(100%); transition: transform 0.3s ease;
+}
+.confirm-bar.visible { transform: translateY(0); }
+.confirm-bar .team-preview { color: var(--text-sec); font-size: 0.9rem; }
+.confirm-bar .team-preview span { color: var(--gold); font-weight: 600; }
+
+/* ─── DASHBOARD ─── */
+.dashboard { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 6rem; }
+.dash-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
+  flex-wrap: wrap; gap: 0.75rem;
+}
+.dash-team { display: flex; align-items: center; gap: 0.75rem; }
+.dash-team .flag { font-size: 1.5rem; }
+.dash-team .name { font-weight: 700; font-size: 1.1rem; }
+.dash-stage {
+  font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.15em; color: var(--gold); background: rgba(201,168,78,0.1);
+  padding: 0.35rem 0.75rem; border-radius: 4px; border: 1px solid var(--gold-dim);
+}
+.dash-grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: 1fr 340px;
+}
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.card-title {
+  font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--text-muted); padding: 0.85rem 1rem 0.5rem;
+}
+.card-body { padding: 0 1rem 1rem; }
+
+/* ─── TABLES ─── */
+table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+th {
+  text-align: left; font-weight: 600; color: var(--text-muted);
+  font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--border);
+}
+th.r, td.r { text-align: right; }
+th.c, td.c { text-align: center; }
+td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--border-light); }
+tr:last-child td { border-bottom: none; }
+tr.highlight { background: rgba(201,168,78,0.04); }
+tr.highlight td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+tr.qualified td { color: var(--green); }
+.pos-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;
+}
+
+/* ─── NEXT MATCH CARD ─── */
+.next-match {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 1.5rem 1rem;
+}
+.next-match .vs { display: flex; align-items: center; gap: 1.5rem; margin: 1rem 0; }
+.next-match .vs-team { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.next-match .vs-flag { font-size: 2.2rem; }
+.next-match .vs-name { font-weight: 600; font-size: 0.85rem; }
+.next-match .vs-rating { color: var(--text-muted); font-size: 0.7rem; font-family: var(--mono); }
+.next-match .vs-divider { font-size: 1.2rem; color: var(--text-muted); font-weight: 300; }
+.match-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; }
+
+/* ─── SCORERS ─── */
+.scorer-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; }
+.scorer-name { flex: 1; font-size: 0.8rem; }
+.scorer-team { font-size: 0.9rem; }
+.scorer-goals { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; color: var(--gold); }
+
+/* ─── PRE-MATCH ─── */
+.prematch { max-width: 900px; margin: 0 auto; padding: 1rem 1.5rem 6rem; }
+.prematch-header { text-align: center; padding: 1.5rem 0; }
+.prematch-vs { display: flex; align-items: center; justify-content: center; gap: 2rem; margin: 1rem 0; }
+.prematch-team { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.prematch-team .flag { font-size: 2.5rem; }
+.prematch-team .name { font-weight: 700; font-size: 1.1rem; }
+.prematch-team .rating { color: var(--text-muted); font-size: 0.75rem; font-family: var(--mono); }
+.prematch-divider { font-size: 1.5rem; color: var(--text-muted); }
+
+.tactic-section { margin: 1.5rem 0; }
+.tactic-label {
+  font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 0.6rem;
+}
+.tactic-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tactic-btn {
+  padding: 0.55rem 1rem; border-radius: 6px; font-family: var(--font);
+  font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sec);
+  transition: all 0.15s ease;
+}
+.tactic-btn:hover { border-color: var(--gold-dim); color: var(--text); }
+.tactic-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,78,0.06); }
+
+/* ─── PITCH DIAGRAM ─── */
+.pitch-container { display: flex; justify-content: center; margin: 1rem 0; }
+.pitch {
+  background: linear-gradient(180deg, #17522b 0%, #1a5e31 25%, #17522b 50%, #1a5e31 75%, #17522b 100%);
+  border-radius: 8px; position: relative; width: 100%; max-width: 300px;
+  aspect-ratio: 3/4; border: 2px solid rgba(255,255,255,0.15); overflow: hidden;
+}
+.pitch-line {
+  position: absolute; left: 0; right: 0; top: 50%;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+.pitch-circle {
+  position: absolute; width: 60px; height: 60px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+.pitch-center-dot {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+.pitch-box-top {
+  position: absolute; left: 25%; right: 25%; top: 0; height: 18%;
+  border: 1px solid rgba(255,255,255,0.12); border-top: none;
+}
+.pitch-box-bottom {
+  position: absolute; left: 25%; right: 25%; bottom: 0; height: 18%;
+  border: 1px solid rgba(255,255,255,0.12); border-bottom: none;
+}
+.pitch-dot {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; z-index: 2;
+}
+.pitch-dot .dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--gold); display: flex; align-items: center; justify-content: center;
+  font-size: 0.55rem; font-weight: 700; color: #0B0E14;
+}
+.pitch-dot .dot-name {
+  font-size: 0.5rem; color: white; margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7); white-space: nowrap;
+  max-width: 60px; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ─── LINEUP ─── */
+.lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+.lineup-section h4 {
+  font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600;
+}
+.player-row {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem;
+  border-radius: 4px; cursor: pointer; font-size: 0.78rem; transition: background 0.1s;
+}
+.player-row:hover { background: var(--bg-hover); }
+.player-pos {
+  font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.35rem;
+  border-radius: 3px; font-family: var(--mono); min-width: 28px; text-align: center;
+}
+.player-pos.gk { background: rgba(255,176,32,0.15); color: var(--yellow); }
+.player-pos.df { background: rgba(75,139,245,0.15); color: var(--blue); }
+.player-pos.mf { background: rgba(61,214,140,0.15); color: var(--green); }
+.player-pos.fw { background: rgba(240,68,68,0.15); color: var(--red); }
+.player-name-cell { flex: 1; }
+.player-rating-cell { font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); }
+.player-fitness-bar {
+  width: 30px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+}
+.player-fitness-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+.player-row.in-xi { background: rgba(201,168,78,0.05); }
+.player-row.in-xi .player-name-cell { color: var(--gold); font-weight: 600; }
+.swap-hint { font-size: 0.7rem; color: var(--text-muted); text-align: center; margin: 0.5rem 0; }
+
+/* ─── MATCH SCREEN ─── */
+.match-screen { max-width: 800px; margin: 0 auto; padding: 0 1.5rem 6rem; }
+.match-score-bar {
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  padding: 1.5rem 0; position: sticky; top: 0; z-index: 50;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.match-team-side { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 80px; }
+.match-team-flag { font-size: 2rem; }
+.match-team-name { font-weight: 600; font-size: 0.8rem; }
+.match-scores {
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.match-score-num {
+  font-size: 2.5rem; font-weight: 800; font-family: var(--mono);
+  min-width: 40px; text-align: center; line-height: 1;
+}
+.match-score-sep { font-size: 1.5rem; color: var(--text-muted); }
+.match-minute {
+  font-family: var(--mono); font-size: 0.75rem; color: var(--gold);
+  text-align: center; margin-top: 0.2rem; font-weight: 600;
+}
+.match-minute.finished { color: var(--text-muted); }
+
+.match-body { display: grid; grid-template-columns: 1fr 200px; gap: 1rem; margin-top: 1rem; }
+
+.commentary-feed {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.75rem; max-height: 450px;
+  overflow-y: auto; display: flex; flex-direction: column; gap: 0;
+}
+.commentary-event {
+  display: flex; gap: 0.6rem; padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--border-light);
+  animation: fadeSlideIn 0.3s ease;
+  font-size: 0.8rem; line-height: 1.4;
+}
+.commentary-event:last-child { border-bottom: none; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ev-minute {
+  font-family: var(--mono); font-weight: 700; font-size: 0.7rem;
+  color: var(--gold); min-width: 32px; text-align: right; flex-shrink: 0;
+  padding-top: 1px;
+}
+.ev-icon { font-size: 0.85rem; flex-shrink: 0; width: 20px; text-align: center; }
+.ev-text { flex: 1; color: var(--text-sec); }
+.ev-text strong { color: var(--text); font-weight: 600; }
+.ev-goal .ev-text { color: var(--text); font-weight: 500; }
+.ev-goal { background: rgba(201,168,78,0.04); border-radius: 4px; margin: 2px -4px; padding-left: 8px; padding-right: 8px; }
+.ev-card-yellow .ev-icon { color: var(--yellow); }
+.ev-card-red .ev-icon { color: var(--red); }
+.ev-halftime, .ev-fulltime {
+  justify-content: center; text-align: center;
+  color: var(--text-muted); font-weight: 600; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 0.6rem; background: var(--bg); border-radius: 4px;
+}
+
+.match-stats { display: flex; flex-direction: column; gap: 0.5rem; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 6px; padding: 0.6rem;
+}
+.stat-label {
+  font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-muted); text-align: center; margin-bottom: 0.3rem;
+}
+.stat-bar-row { display: flex; align-items: center; gap: 0.4rem; }
+.stat-val {
+  font-family: var(--mono); font-weight: 700; font-size: 0.75rem;
+  min-width: 24px; text-align: center;
+}
+.stat-bar-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; position: relative; }
+.stat-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.stat-bar-fill.home { background: var(--gold); }
+.stat-bar-fill.away { background: var(--blue); }
+
+/* ─── POST MATCH ─── */
+.postmatch { max-width: 700px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+.postmatch-result { text-align: center; padding: 2rem 0; }
+.postmatch-teams { display: flex; align-items: center; justify-content: center; gap: 2rem; margin: 1rem 0; }
+.postmatch-team { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.postmatch-team .flag { font-size: 2.5rem; }
+.postmatch-team .name { font-weight: 700; font-size: 1rem; }
+.postmatch-score {
+  font-size: 3rem; font-weight: 800; font-family: var(--mono);
+  letter-spacing: 0.1em;
+}
+.postmatch-label {
+  font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: 0.15em; margin-top: 0.5rem;
+}
+.result-win { color: var(--green); }
+.result-loss { color: var(--red); }
+.result-draw { color: var(--yellow); }
+.goals-list { margin: 1rem 0; }
+.goal-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.8rem; }
+.goal-side { min-width: 40%; }
+.goal-side.home { text-align: right; }
+.goal-side.away { text-align: left; }
+.goal-minute { font-family: var(--mono); color: var(--text-muted); font-size: 0.7rem; }
+.stats-comparison { margin: 1.5rem 0; }
+.stat-compare-row {
+  display: flex; align-items: center; padding: 0.4rem 0; font-size: 0.8rem;
+}
+.stat-compare-row .sv { flex: 1; font-family: var(--mono); font-weight: 600; }
+.stat-compare-row .sv:first-child { text-align: right; }
+.stat-compare-row .sl { flex: 0 0 120px; text-align: center; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ─── BRACKET ─── */
+.bracket-rounds { display: flex; flex-direction: column; gap: 1rem; }
+.bracket-round-header {
+  font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--text-muted); padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.bracket-matches { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
+.bracket-match {
+  background: var(--bg); border: 1px solid var(--border-light);
+  border-radius: 4px; padding: 0.4rem 0.6rem; font-size: 0.75rem;
+}
+.bracket-match.player-match { border-color: var(--gold-dim); background: rgba(201,168,78,0.03); }
+.bracket-team-row { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0; }
+.bracket-team-row .bflag { font-size: 0.9rem; }
+.bracket-team-row .bname { flex: 1; }
+.bracket-team-row .bscore { font-family: var(--mono); font-weight: 700; }
+.bracket-team-row.winner .bname { color: var(--gold); font-weight: 600; }
+.bracket-team-row.loser { opacity: 0.4; }
+
+/* ─── END SCREEN ─── */
+.end-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; text-align: center; padding: 2rem;
+}
+.end-trophy { font-size: 5rem; margin-bottom: 1rem; }
+.end-title {
+  font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800;
+}
+.end-title.champion {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dim));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.end-subtitle { color: var(--text-sec); margin-top: 0.5rem; font-size: 1rem; }
+.end-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin: 2rem 0; max-width: 400px; }
+.end-stat { text-align: center; }
+.end-stat .val { font-size: 1.8rem; font-weight: 800; font-family: var(--mono); color: var(--gold); }
+.end-stat .lbl { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.2rem; }
+
+/* ─── SUBSTITUTION MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 200; padding: 1rem;
+}
+.modal {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+  max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 1.5rem;
+}
+.modal h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+.modal .sub-note { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem; }
+.sub-player {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;
+  border-radius: 6px; cursor: pointer; transition: background 0.1s; font-size: 0.8rem;
+}
+.sub-player:hover { background: var(--bg-hover); }
+.sub-player.selected-out { background: rgba(240,68,68,0.08); border: 1px solid rgba(240,68,68,0.2); }
+.sub-player.selected-in { background: rgba(61,214,140,0.08); border: 1px solid rgba(61,214,140,0.2); }
+
+/* ─── HALFTIME PANEL ─── */
+.halftime-panel {
+  text-align: center; padding: 1.5rem;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; margin: 1rem 0;
+}
+.halftime-panel h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+
+/* ─── OTHER RESULTS PANEL ─── */
+.other-results { margin: 1.5rem 0; }
+.other-results h4 {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-muted); margin-bottom: 0.6rem;
+}
+.result-item {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  padding: 0.4rem; font-size: 0.8rem; border-bottom: 1px solid var(--border-light);
+}
+.result-item:last-child { border-bottom: none; }
+.result-team { min-width: 100px; }
+.result-team.home { text-align: right; }
+.result-score { font-family: var(--mono); font-weight: 700; min-width: 40px; text-align: center; }
+
+/* ─── FITNESS WARNING ─── */
+.fitness-warn { color: var(--yellow); font-size: 0.65rem; }
+.fitness-low { color: var(--red); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  html { font-size: 14px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .match-body { grid-template-columns: 1fr; }
+  .match-stats { flex-direction: row; flex-wrap: wrap; gap: 0.5rem; }
+  .stat-card { flex: 1; min-width: 80px; }
+  .team-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 1rem 6rem; }
+  .team-card { padding: 0.75rem; }
+  .lineup-grid { grid-template-columns: 1fr; }
+  .bracket-matches { grid-template-columns: 1fr; }
+  .prematch-vs { gap: 1rem; }
+  .match-score-bar { gap: 1rem; }
+  .postmatch-teams { gap: 1rem; }
+  .end-stats { grid-template-columns: repeat(3,1fr); gap: 0.5rem; }
+}
+
+@media print {
+  body { background: white; color: black; }
+  .btn, .confirm-bar, .modal-overlay { display: none !important; }
+  .card { border-color: #ddd; break-inside: avoid; }
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.pulsing { animation: pulse 1.5s ease-in-out infinite; }
+@keyframes goalFlash { 0% { background: rgba(201,168,78,0.15); } 100% { background: transparent; } }
+.goal-flash { animation: goalFlash 1s ease; }
+.fade-in { animation: fadeSlideIn 0.3s ease; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================
+// DATA
+// ============================
+const FORMATIONS = {
+  '4-3-3': { label: '4-3-3', slots: { GK:1, DF:4, MF:3, FW:3 }, atkMod: 1.1, defMod: 1.0 },
+  '4-4-2': { label: '4-4-2', slots: { GK:1, DF:4, MF:4, FW:2 }, atkMod: 1.0, defMod: 1.05 },
+  '3-5-2': { label: '3-5-2', slots: { GK:1, DF:3, MF:5, FW:2 }, atkMod: 1.05, defMod: 0.95 },
+  '5-3-2': { label: '5-3-2', slots: { GK:1, DF:5, MF:3, FW:2 }, atkMod: 0.85, defMod: 1.15 },
+  '4-2-3-1': { label: '4-2-3-1', slots: { GK:1, DF:4, MF:5, FW:1 }, atkMod: 1.05, defMod: 1.05 }
+};
+
+const PITCH_POS = {
+  '4-3-3': [
+    [50,92],[15,72],[38,68],[62,68],[85,72],
+    [25,47],[50,42],[75,47],
+    [20,20],[50,14],[80,20]
+  ],
+  '4-4-2': [
+    [50,92],[15,72],[38,68],[62,68],[85,72],
+    [15,47],[38,42],[62,42],[85,47],
+    [35,17],[65,17]
+  ],
+  '3-5-2': [
+    [50,92],[25,72],[50,68],[75,72],
+    [10,47],[30,42],[50,37],[70,42],[90,47],
+    [35,17],[65,17]
+  ],
+  '5-3-2': [
+    [50,92],[10,72],[30,68],[50,65],[70,68],[90,72],
+    [25,42],[50,38],[75,42],
+    [35,17],[65,17]
+  ],
+  '4-2-3-1': [
+    [50,92],[15,72],[38,68],[62,68],[85,72],
+    [35,52],[65,52],
+    [20,34],[50,28],[80,34],
+    [50,14]
+  ]
+};
+
+const MENTALITIES = {
+  attacking: { label: 'Attacking', atkMod: 1.25, defMod: 0.8 },
+  balanced: { label: 'Balanced', atkMod: 1.0, defMod: 1.0 },
+  defensive: { label: 'Defensive', atkMod: 0.75, defMod: 1.25 }
+};
+
+const MATCHUP_BONUS = {
+  '4-3-3':{ '4-4-2':1.08,'5-3-2':0.93 },
+  '4-4-2':{ '3-5-2':1.08,'4-3-3':0.93 },
+  '3-5-2':{ '4-2-3-1':1.08,'4-4-2':0.93 },
+  '5-3-2':{ '4-3-3':1.08,'3-5-2':0.93 },
+  '4-2-3-1':{ '4-3-3':1.08,'3-5-2':0.93 }
+};
+
+const SURNAMES = {
+  SA:["Silva","Santos","Oliveira","Souza","Lima","Ferreira","Costa","Ribeiro","Almeida","Carvalho","Pereira","Nunes","Rocha","Ramos","Moreira","Lopes","Barros","Vieira","Castro","Campos"],
+  EU:["Müller","Johansson","Andersen","Petersen","Larsen","Berg","Wagner","Becker","Fischer","Schneider","Wolf","Klein","König","Lindberg","Jensen","Hansen","Olsen","Brandt","Krause","Sommer"],
+  AF:["Diallo","Touré","Traoré","Keita","Diop","Bamba","Camara","Coulibaly","Ndong","Faye","Ndiaye","Sow","Cissé","Mensah","Owusu","Asante","Boateng","Adjei","Asamoah","Opoku"],
+  AS:["Tanaka","Suzuki","Watanabe","Yamamoto","Nakamura","Kim","Park","Lee","Jung","Choi","Han","Kwon","Yoon","Song","Seo","Honda","Sakai","Morita","Ueda","Osako"],
+  NA:["Hernández","García","Martínez","López","Rodríguez","González","Pérez","Ramírez","Cruz","Morales","Reyes","Flores","Mendoza","Vargas","Castillo","Delgado","Torres","Vega","Soto","Ríos"],
+  OC:["Smith","Williams","Brown","Wilson","Taylor","Johnson","Anderson","Thompson","Wright","Campbell","Mitchell","Roberts","Stewart","Kelly","Murray","Cooper","Parker","Ross","Morgan","Scott"]
+};
+const INITIALS = 'ABCDEFGHIJKLMNOPRSTV'.split('');
+
+function genPlayerName(region) {
+  const pool = SURNAMES[region] || SURNAMES.EU;
+  return INITIALS[Math.floor(Math.random()*INITIALS.length)] + '. ' + pool[Math.floor(Math.random()*pool.length)];
+}
+
+function fillSquad(players, region, teamRating) {
+  const needs = { GK:2, DF:6, MF:6, FW:4 };
+  players.forEach(p => { if(needs[p.pos]) needs[p.pos]--; });
+  const list = [...players];
+  for (const pos of ['GK','DF','MF','FW']) {
+    for (let i = 0; i < needs[pos]; i++) {
+      const baseR = pos==='GK' ? teamRating-8 : teamRating - 6 - Math.floor(Math.random()*8);
+      list.push({ name: genPlayerName(region), pos, rating: Math.max(55, Math.min(88, baseR)), fitness: 100 });
+    }
+  }
+  return list.map(p => ({ ...p, fitness: p.fitness || 100, goals: 0, cards: 0 }));
+}
+
+const RAW_TEAMS = [
+  { name:"Brazil", flag:"🇧🇷", rating:90, color:"#009c3b", region:"SA", group:0,
+    stars:[{name:"Alisson",pos:"GK",rating:86},{name:"Ederson",pos:"GK",rating:83},{name:"Marquinhos",pos:"DF",rating:86},{name:"Militão",pos:"DF",rating:84},{name:"Danilo",pos:"DF",rating:78},{name:"Casemiro",pos:"MF",rating:84},{name:"Paquetá",pos:"MF",rating:83},{name:"Bruno G.",pos:"MF",rating:84},{name:"Vinícius Jr",pos:"FW",rating:92},{name:"Rodrygo",pos:"FW",rating:87},{name:"Raphinha",pos:"FW",rating:85},{name:"Richarlison",pos:"FW",rating:82}]},
+  { name:"Croatia", flag:"🇭🇷", rating:85, color:"#FF0000", region:"EU", group:0,
+    stars:[{name:"Livaković",pos:"GK",rating:80},{name:"Gvardiol",pos:"DF",rating:83},{name:"Modrić",pos:"MF",rating:85},{name:"Kovačić",pos:"MF",rating:83},{name:"Brozović",pos:"MF",rating:81},{name:"Kramarić",pos:"FW",rating:80}]},
+  { name:"Morocco", flag:"🇲🇦", rating:82, color:"#C1272D", region:"AF", group:0,
+    stars:[{name:"Bounou",pos:"GK",rating:82},{name:"Hakimi",pos:"DF",rating:85},{name:"Amrabat",pos:"MF",rating:80},{name:"Ziyech",pos:"MF",rating:82},{name:"En-Nesyri",pos:"FW",rating:79}]},
+  { name:"Canada", flag:"🇨🇦", rating:76, color:"#FF0000", region:"NA", group:0,
+    stars:[{name:"Borjan",pos:"GK",rating:74},{name:"Davies",pos:"DF",rating:84},{name:"David",pos:"FW",rating:82},{name:"Buchanan",pos:"MF",rating:76},{name:"Eustáquio",pos:"MF",rating:75}]},
+  { name:"Argentina", flag:"🇦🇷", rating:91, color:"#75AADB", region:"SA", group:1,
+    stars:[{name:"E. Martínez",pos:"GK",rating:86},{name:"Romero",pos:"DF",rating:83},{name:"L. Martínez",pos:"DF",rating:83},{name:"De Paul",pos:"MF",rating:83},{name:"Mac Allister",pos:"MF",rating:85},{name:"E. Fernández",pos:"MF",rating:86},{name:"Messi",pos:"FW",rating:90},{name:"Lautaro",pos:"FW",rating:87},{name:"Álvarez",pos:"FW",rating:85},{name:"Di María",pos:"FW",rating:83}]},
+  { name:"Netherlands", flag:"🇳🇱", rating:84, color:"#FF6600", region:"EU", group:1,
+    stars:[{name:"Verbruggen",pos:"GK",rating:79},{name:"Van Dijk",pos:"DF",rating:86},{name:"De Ligt",pos:"DF",rating:82},{name:"F. de Jong",pos:"MF",rating:83},{name:"Xavi Simons",pos:"MF",rating:84},{name:"Gakpo",pos:"FW",rating:83},{name:"Depay",pos:"FW",rating:81}]},
+  { name:"Senegal", flag:"🇸🇳", rating:80, color:"#00853F", region:"AF", group:1,
+    stars:[{name:"Mendy",pos:"GK",rating:80},{name:"Koulibaly",pos:"DF",rating:82},{name:"Gueye",pos:"MF",rating:78},{name:"Mané",pos:"FW",rating:84},{name:"Dia",pos:"FW",rating:78}]},
+  { name:"Australia", flag:"🇦🇺", rating:74, color:"#FFCD00", region:"OC", group:1,
+    stars:[{name:"Ryan",pos:"GK",rating:74},{name:"Souttar",pos:"DF",rating:73},{name:"Mooy",pos:"MF",rating:73},{name:"Irvine",pos:"MF",rating:72},{name:"Duke",pos:"FW",rating:71}]},
+  { name:"France", flag:"🇫🇷", rating:90, color:"#002395", region:"EU", group:2,
+    stars:[{name:"Maignan",pos:"GK",rating:85},{name:"Saliba",pos:"DF",rating:85},{name:"Koundé",pos:"DF",rating:84},{name:"T. Hernández",pos:"DF",rating:84},{name:"Tchouaméni",pos:"MF",rating:84},{name:"Camavinga",pos:"MF",rating:83},{name:"Griezmann",pos:"MF",rating:84},{name:"Mbappé",pos:"FW",rating:93},{name:"Dembélé",pos:"FW",rating:85},{name:"Thuram",pos:"FW",rating:82}]},
+  { name:"England", flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿", rating:87, color:"#FFFFFF", region:"EU", group:2,
+    stars:[{name:"Pickford",pos:"GK",rating:82},{name:"Stones",pos:"DF",rating:83},{name:"Walker",pos:"DF",rating:82},{name:"Rice",pos:"MF",rating:86},{name:"Bellingham",pos:"MF",rating:90},{name:"Foden",pos:"MF",rating:88},{name:"Saka",pos:"FW",rating:87},{name:"Kane",pos:"FW",rating:89},{name:"Palmer",pos:"FW",rating:85}]},
+  { name:"Japan", flag:"🇯🇵", rating:79, color:"#000080", region:"AS", group:2,
+    stars:[{name:"Suzuki",pos:"GK",rating:76},{name:"Tomiyasu",pos:"DF",rating:78},{name:"Endo",pos:"MF",rating:78},{name:"Kamada",pos:"MF",rating:78},{name:"Mitoma",pos:"FW",rating:80},{name:"Kubo",pos:"FW",rating:79}]},
+  { name:"South Korea", flag:"🇰🇷", rating:77, color:"#C60C30", region:"AS", group:2,
+    stars:[{name:"Kim S.",pos:"GK",rating:75},{name:"Kim Min-jae",pos:"DF",rating:83},{name:"Lee Kang-in",pos:"MF",rating:80},{name:"Son",pos:"FW",rating:86},{name:"Hwang",pos:"FW",rating:76}]},
+  { name:"Germany", flag:"🇩🇪", rating:86, color:"#000000", region:"EU", group:3,
+    stars:[{name:"Neuer",pos:"GK",rating:83},{name:"Rüdiger",pos:"DF",rating:83},{name:"Kimmich",pos:"DF",rating:86},{name:"Musiala",pos:"MF",rating:87},{name:"Wirtz",pos:"MF",rating:86},{name:"Kroos",pos:"MF",rating:84},{name:"Sané",pos:"MF",rating:83},{name:"Havertz",pos:"FW",rating:82},{name:"Füllkrug",pos:"FW",rating:80}]},
+  { name:"Spain", flag:"🇪🇸", rating:89, color:"#AA151B", region:"EU", group:3,
+    stars:[{name:"Unai Simón",pos:"GK",rating:82},{name:"Carvajal",pos:"DF",rating:84},{name:"Laporte",pos:"DF",rating:82},{name:"Rodri",pos:"MF",rating:90},{name:"Pedri",pos:"MF",rating:87},{name:"Gavi",pos:"MF",rating:83},{name:"Olmo",pos:"MF",rating:84},{name:"Yamal",pos:"FW",rating:86},{name:"N. Williams",pos:"FW",rating:85},{name:"Morata",pos:"FW",rating:81}]},
+  { name:"Mexico", flag:"🇲🇽", rating:78, color:"#006847", region:"NA", group:3,
+    stars:[{name:"Ochoa",pos:"GK",rating:77},{name:"Álvarez",pos:"DF",rating:79},{name:"Lozano",pos:"FW",rating:80},{name:"Jiménez",pos:"FW",rating:78},{name:"Corona",pos:"MF",rating:76}]},
+  { name:"USA", flag:"🇺🇸", rating:80, color:"#002868", region:"NA", group:3,
+    stars:[{name:"Turner",pos:"GK",rating:77},{name:"Dest",pos:"DF",rating:77},{name:"McKennie",pos:"MF",rating:79},{name:"Pulisic",pos:"FW",rating:83},{name:"Reyna",pos:"MF",rating:80},{name:"Weah",pos:"FW",rating:79}]},
+  { name:"Portugal", flag:"🇵🇹", rating:88, color:"#006600", region:"EU", group:4,
+    stars:[{name:"Diogo Costa",pos:"GK",rating:82},{name:"Rúben Dias",pos:"DF",rating:85},{name:"Cancelo",pos:"DF",rating:83},{name:"B. Fernandes",pos:"MF",rating:87},{name:"B. Silva",pos:"MF",rating:87},{name:"Vitinha",pos:"MF",rating:83},{name:"Ronaldo",pos:"FW",rating:86},{name:"Rafael Leão",pos:"FW",rating:85},{name:"Diogo Jota",pos:"FW",rating:82}]},
+  { name:"Belgium", flag:"🇧🇪", rating:83, color:"#ED2939", region:"EU", group:4,
+    stars:[{name:"Courtois",pos:"GK",rating:85},{name:"De Bruyne",pos:"MF",rating:88},{name:"Trossard",pos:"FW",rating:81},{name:"Doku",pos:"FW",rating:82},{name:"Lukaku",pos:"FW",rating:83},{name:"Onana",pos:"MF",rating:80}]},
+  { name:"Switzerland", flag:"🇨🇭", rating:81, color:"#FF0000", region:"EU", group:4,
+    stars:[{name:"Sommer",pos:"GK",rating:81},{name:"Akanji",pos:"DF",rating:82},{name:"Xhaka",pos:"MF",rating:82},{name:"Shaqiri",pos:"MF",rating:76},{name:"Embolo",pos:"FW",rating:78}]},
+  { name:"Nigeria", flag:"🇳🇬", rating:76, color:"#008751", region:"AF", group:4,
+    stars:[{name:"Nwabali",pos:"GK",rating:74},{name:"Ekong",pos:"DF",rating:75},{name:"Ndidi",pos:"MF",rating:79},{name:"Osimhen",pos:"FW",rating:85},{name:"Lookman",pos:"FW",rating:81}]},
+  { name:"Italy", flag:"🇮🇹", rating:85, color:"#009246", region:"EU", group:5,
+    stars:[{name:"Donnarumma",pos:"GK",rating:84},{name:"Bastoni",pos:"DF",rating:84},{name:"Barella",pos:"MF",rating:85},{name:"Jorginho",pos:"MF",rating:81},{name:"Chiesa",pos:"FW",rating:82},{name:"Scamacca",pos:"FW",rating:79}]},
+  { name:"Denmark", flag:"🇩🇰", rating:82, color:"#C60C30", region:"EU", group:5,
+    stars:[{name:"Schmeichel",pos:"GK",rating:79},{name:"Christensen",pos:"DF",rating:80},{name:"Eriksen",pos:"MF",rating:81},{name:"Hjulmand",pos:"MF",rating:79},{name:"Højlund",pos:"FW",rating:82}]},
+  { name:"Uruguay", flag:"🇺🇾", rating:83, color:"#0038A8", region:"SA", group:5,
+    stars:[{name:"Rochet",pos:"GK",rating:78},{name:"Giménez",pos:"DF",rating:82},{name:"Araujo",pos:"DF",rating:83},{name:"Valverde",pos:"MF",rating:86},{name:"Bentancur",pos:"MF",rating:80},{name:"Núñez",pos:"FW",rating:84}]},
+  { name:"Cameroon", flag:"🇨🇲", rating:75, color:"#007A5E", region:"AF", group:5,
+    stars:[{name:"Onana",pos:"GK",rating:82},{name:"Castelletto",pos:"DF",rating:74},{name:"Anguissa",pos:"MF",rating:80},{name:"Toko Ekambi",pos:"FW",rating:76},{name:"Choupo-Moting",pos:"FW",rating:76}]},
+  { name:"Colombia", flag:"🇨🇴", rating:81, color:"#FCD116", region:"SA", group:6,
+    stars:[{name:"Ospina",pos:"GK",rating:78},{name:"Sánchez D.",pos:"DF",rating:79},{name:"James",pos:"MF",rating:82},{name:"Díaz L.",pos:"FW",rating:84},{name:"Zapata",pos:"FW",rating:78}]},
+  { name:"Serbia", flag:"🇷🇸", rating:79, color:"#C6363C", region:"EU", group:6,
+    stars:[{name:"Rajković",pos:"GK",rating:77},{name:"Milenković",pos:"DF",rating:78},{name:"Milinković-Savić",pos:"MF",rating:82},{name:"Tadić",pos:"MF",rating:79},{name:"Vlahović",pos:"FW",rating:83}]},
+  { name:"Poland", flag:"🇵🇱", rating:78, color:"#DC143C", region:"EU", group:6,
+    stars:[{name:"Szczęsny",pos:"GK",rating:81},{name:"Bednarek",pos:"DF",rating:76},{name:"Zieliński",pos:"MF",rating:81},{name:"Lewandowski",pos:"FW",rating:87},{name:"Milik",pos:"FW",rating:77}]},
+  { name:"Ghana", flag:"🇬🇭", rating:74, color:"#006B3F", region:"AF", group:6,
+    stars:[{name:"Ati-Zigi",pos:"GK",rating:72},{name:"Salisu",pos:"DF",rating:76},{name:"Partey",pos:"MF",rating:82},{name:"Kudus",pos:"FW",rating:81},{name:"Ayew",pos:"FW",rating:73}]},
+  { name:"Ecuador", flag:"🇪🇨", rating:77, color:"#FFD100", region:"SA", group:7,
+    stars:[{name:"Galíndez",pos:"GK",rating:74},{name:"Preciado",pos:"DF",rating:75},{name:"Caicedo",pos:"MF",rating:82},{name:"Valencia",pos:"FW",rating:78},{name:"Estrada",pos:"FW",rating:75}]},
+  { name:"Egypt", flag:"🇪🇬", rating:76, color:"#CE1126", region:"AF", group:7,
+    stars:[{name:"El-Shennawy",pos:"GK",rating:76},{name:"Hegazi",pos:"DF",rating:75},{name:"Elneny",pos:"MF",rating:76},{name:"Salah",pos:"FW",rating:88},{name:"Trezeguet",pos:"FW",rating:75}]},
+  { name:"Sweden", flag:"🇸🇪", rating:78, color:"#006AA7", region:"EU", group:7,
+    stars:[{name:"Olsen",pos:"GK",rating:76},{name:"Lindelöf",pos:"DF",rating:79},{name:"Kulusevski",pos:"MF",rating:82},{name:"Isak",pos:"FW",rating:84},{name:"Forsberg",pos:"MF",rating:78}]},
+  { name:"Costa Rica", flag:"🇨🇷", rating:72, color:"#002B7F", region:"NA", group:7,
+    stars:[{name:"Navas",pos:"GK",rating:80},{name:"Duarte",pos:"DF",rating:72},{name:"Tejeda",pos:"MF",rating:71},{name:"Campbell",pos:"FW",rating:73},{name:"Venegas",pos:"MF",rating:70}]},
+];
+
+const GOAL_COMMS = [
+  "{player} fires it into the bottom corner! Clinical finish!",
+  "WHAT A GOAL! {player} unleashes a thunderbolt from 25 yards!",
+  "{player} heads home from the corner! Powerful header!",
+  "{player} pokes it home from close range after a scramble in the box!",
+  "Brilliant team move and {player} slots it past the keeper!",
+  "{player} curls it beautifully into the far corner! Unstoppable!",
+  "A tap-in for {player} after a devastating counter-attack!",
+  "{player} volleys it in! Absolutely sensational technique!",
+  "Cool as you like — {player} rounds the keeper and finishes!",
+  "{player} smashes it off the underside of the bar and IN!"
+];
+const MISS_COMMS = [
+  "{player} fires just over the bar from a good position.",
+  "Great save! The keeper denies {player} with a strong hand.",
+  "{player} hits the post! So close to breaking the deadlock!",
+  "The ball flashes across the face of goal. {team} survive.",
+  "{player} scoops it over from six yards! A huge miss!",
+  "Good effort by {player} but it's straight at the goalkeeper.",
+  "{player} tries the chip but it drifts wide of the far post.",
+  "A stinging shot from {player} is parried away by the keeper."
+];
+const YELLOW_COMMS = [
+  "Yellow card for {player} after a cynical foul.",
+  "{player} is booked for a late challenge in midfield.",
+  "The referee shows yellow to {player} for persistent fouling.",
+  "{player} goes into the book for a reckless tackle.",
+];
+const RED_COMMS = [
+  "RED CARD! {player} is sent off for a dangerous, studs-up tackle!",
+  "Straight red for {player}! A moment of madness — {team} down to {count} men.",
+  "{player} receives a second yellow and is given marching orders!",
+];
+const GENERAL_COMMS = [
+  "{team} are building patiently from the back.",
+  "Good pressing from {team} forces a turnover in midfield.",
+  "{player} picks up the ball deep and drives forward.",
+  "A slick passing move from {team} opens up space on the flank.",
+  "{team} win a corner after sustained pressure.",
+  "{player} sends in a dangerous cross — it's cleared at the near post.",
+  "Strong tackle from {player} breaks up the attack.",
+  "The crowd roars as {team} push forward.",
+  "{team} are looking to exploit the space in behind.",
+  "{player} wins a free kick in a promising position.",
+  "A speculative ball over the top finds nobody. Goal kick.",
+  "{team} recycling possession, probing for an opening.",
+];
+
+// ============================
+// GAME STATE
+// ============================
+const G = {
+  screen: 'TITLE',
+  selectedTeamIdx: null,
+  teams: [],
+  groups: [[],[],[],[],[],[],[],[]],
+  groupMatches: [],
+  groupMatchday: 0,
+  bracket: { R16:[], QF:[], SF:[], FINAL:[] },
+  stage: 'GROUP',
+  currentMatch: null,
+  matchTimer: null,
+  matchEvents: [],
+  matchStats: null,
+  matchMinute: 0,
+  matchHalf: 1,
+  halftimeDone: false,
+  subsRemaining: 3,
+  subsModal: false,
+  selectedSubOut: null,
+  topScorers: {},
+  playerRecord: { w:0, d:0, l:0, gf:0, ga:0 },
+  otherResults: [],
+  penaltyShootout: null,
+};
+
+// ============================
+// INIT TEAMS
+// ============================
+function initTeams() {
+  G.teams = RAW_TEAMS.map((t, i) => ({
+    id: i,
+    name: t.name,
+    flag: t.flag,
+    rating: t.rating,
+    color: t.color,
+    region: t.region,
+    group: t.group,
+    players: fillSquad(t.stars.map(s=>({...s})), t.region, t.rating),
+    formation: '4-3-3',
+    mentality: 'balanced',
+    eliminated: false,
+  }));
+  for (let i=0; i<8; i++) {
+    G.groups[i] = G.teams.filter(t => t.group === i).map(t => t.id);
+  }
+}
+
+// ============================
+// TOURNAMENT LOGIC
+// ============================
+function getGroupStandings(groupIdx) {
+  const teamIds = G.groups[groupIdx];
+  const stats = {};
+  teamIds.forEach(id => { stats[id] = { id, mp:0, w:0, d:0, l:0, gf:0, ga:0, pts:0 }; });
+  G.groupMatches.filter(m => m.group === groupIdx && m.played).forEach(m => {
+    const s = stats[m.home]; const a = stats[m.away];
+    s.mp++; a.mp++;
+    s.gf += m.homeGoals; s.ga += m.awayGoals;
+    a.gf += m.awayGoals; a.ga += m.homeGoals;
+    if (m.homeGoals > m.awayGoals) { s.w++; s.pts+=3; a.l++; }
+    else if (m.homeGoals < m.awayGoals) { a.w++; a.pts+=3; s.l++; }
+    else { s.d++; s.pts++; a.d++; a.pts++; }
+  });
+  return Object.values(stats).sort((a,b) => b.pts-a.pts || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf);
+}
+
+function setupGroupMatches() {
+  G.groupMatches = [];
+  for (let g = 0; g < 8; g++) {
+    const ids = G.groups[g];
+    const schedule = [[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+    schedule.forEach((pairs, md) => {
+      G.groupMatches.push({ group:g, matchday:md, home:ids[pairs[0]], away:ids[pairs[1]], played:false, homeGoals:0, awayGoals:0 });
+      G.groupMatches.push({ group:g, matchday:md, home:ids[pairs[2]], away:ids[pairs[3]], played:false, homeGoals:0, awayGoals:0 });
+    });
+  }
+}
+
+function getPlayerNextMatch() {
+  const pid = G.selectedTeamIdx;
+  if (G.stage === 'GROUP') {
+    return G.groupMatches.find(m => !m.played && m.matchday === G.groupMatchday && (m.home === pid || m.away === pid));
+  }
+  const stageKey = G.stage;
+  return G.bracket[stageKey]?.find(m => !m.played && (m.home === pid || m.away === pid));
+}
+
+function autoSimMatch(teamAId, teamBId) {
+  const a = G.teams[teamAId]; const b = G.teams[teamBId];
+  const diff = (a.rating - b.rating) / 100;
+  const base = 1.3;
+  let gA = Math.round(Math.max(0, base + diff * 2 + (Math.random()*2 - 1)));
+  let gB = Math.round(Math.max(0, base - diff * 2 + (Math.random()*2 - 1)));
+  gA = Math.min(gA, 5); gB = Math.min(gB, 5);
+  const scorersA = []; const scorersB = [];
+  for (let i=0; i<gA; i++) {
+    const fwds = a.players.filter(p=>p.pos==='FW'||p.pos==='MF');
+    const scorer = fwds[Math.floor(Math.random()*fwds.length)];
+    if(scorer){ scorer.goals++; scorersA.push(scorer.name); addTopScorer(scorer.name,a.name,a.flag); }
+  }
+  for (let i=0; i<gB; i++) {
+    const fwds = b.players.filter(p=>p.pos==='FW'||p.pos==='MF');
+    const scorer = fwds[Math.floor(Math.random()*fwds.length)];
+    if(scorer){ scorer.goals++; scorersB.push(scorer.name); addTopScorer(scorer.name,b.name,b.flag); }
+  }
+  return { homeGoals: gA, awayGoals: gB, scorersHome: scorersA, scorersAway: scorersB };
+}
+
+function autoSimKnockout(teamAId, teamBId) {
+  let res = autoSimMatch(teamAId, teamBId);
+  if (res.homeGoals === res.awayGoals) {
+    if (Math.random() > 0.5) res.homeGoals++; else res.awayGoals++;
+  }
+  return res;
+}
+
+function simOtherGroupMatches() {
+  G.otherResults = [];
+  const md = G.groupMatchday;
+  G.groupMatches.filter(m => m.matchday === md && !m.played).forEach(m => {
+    const res = autoSimMatch(m.home, m.away);
+    m.homeGoals = res.homeGoals; m.awayGoals = res.awayGoals; m.played = true;
+    G.otherResults.push(m);
+  });
+}
+
+function advanceGroupStage() {
+  G.groupMatchday++;
+  if (G.groupMatchday >= 3) {
+    setupKnockout();
+  }
+}
+
+function setupKnockout() {
+  G.stage = 'R16';
+  const qualifiers = [];
+  for (let g = 0; g < 8; g++) {
+    const st = getGroupStandings(g);
+    qualifiers.push({ group: g, pos: 1, teamId: st[0].id });
+    qualifiers.push({ group: g, pos: 2, teamId: st[1].id });
+    G.teams.forEach((t,i) => {
+      if (G.groups[g].includes(i) && i !== st[0].id && i !== st[1].id) t.eliminated = true;
+    });
+  }
+  const w = (g,p) => qualifiers.find(q => q.group===g && q.pos===p).teamId;
+  G.bracket.R16 = [
+    { home:w(0,1), away:w(1,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(2,1), away:w(3,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(4,1), away:w(5,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(6,1), away:w(7,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(1,1), away:w(0,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(3,1), away:w(2,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(5,1), away:w(4,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+    { home:w(7,1), away:w(6,2), played:false, homeGoals:0, awayGoals:0, winner:null },
+  ];
+}
+
+function simOtherKnockoutMatches() {
+  G.otherResults = [];
+  const stageKey = G.stage;
+  G.bracket[stageKey].filter(m => !m.played).forEach(m => {
+    const res = autoSimKnockout(m.home, m.away);
+    m.homeGoals = res.homeGoals; m.awayGoals = res.awayGoals;
+    m.played = true;
+    m.winner = m.homeGoals > m.awayGoals ? m.home : m.away;
+    const loser = m.winner === m.home ? m.away : m.home;
+    G.teams[loser].eliminated = true;
+    G.otherResults.push(m);
+  });
+}
+
+function advanceKnockout() {
+  const stages = ['R16','QF','SF','FINAL'];
+  const ci = stages.indexOf(G.stage);
+  if (ci >= 3) {
+    G.screen = 'END'; render(); return;
+  }
+  const nextStage = stages[ci + 1];
+  G.stage = nextStage;
+  const prev = G.bracket[stages[ci]];
+  const nextMatches = [];
+  for (let i = 0; i < prev.length; i += 2) {
+    nextMatches.push({
+      home: prev[i].winner,
+      away: prev[i+1] ? prev[i+1].winner : prev[i].winner,
+      played: false, homeGoals: 0, awayGoals: 0, winner: null
+    });
+  }
+  G.bracket[nextStage] = nextMatches;
+}
+
+function addTopScorer(name, team, flag) {
+  const key = name + '|' + team;
+  if (!G.topScorers[key]) G.topScorers[key] = { name, team, flag, goals: 0 };
+  G.topScorers[key].goals++;
+}
+
+function getTopScorersList() {
+  return Object.values(G.topScorers).sort((a,b) => b.goals - a.goals).slice(0, 8);
+}
+
+function isPlayerEliminated() {
+  return G.teams[G.selectedTeamIdx].eliminated;
+}
+
+function isPlayerChampion() {
+  if (G.stage === 'FINAL' || (G.screen === 'END')) {
+    const f = G.bracket.FINAL;
+    if (f && f[0] && f[0].played) return f[0].winner === G.selectedTeamIdx;
+  }
+  return false;
+}
+
+// ============================
+// MATCH ENGINE
+// ============================
+function getBestXI(team, formation) {
+  const slots = FORMATIONS[formation].slots;
+  const xi = [];
+  const used = new Set();
+  for (const pos of ['GK','DF','MF','FW']) {
+    const count = slots[pos] || 0;
+    const candidates = team.players
+      .filter(p => p.pos === pos && !used.has(p.name))
+      .sort((a,b) => (b.rating * (b.fitness/100)) - (a.rating * (a.fitness/100)));
+    for (let i = 0; i < count && i < candidates.length; i++) {
+      xi.push(candidates[i]);
+      used.add(candidates[i].name);
+    }
+  }
+  return xi;
+}
+
+function calcTeamStrength(team, formation, mentality, xi) {
+  const fData = FORMATIONS[formation];
+  const mData = MENTALITIES[mentality];
+  const avgRating = xi.reduce((s,p) => s + p.rating * (p.fitness/100), 0) / xi.length;
+  const atk = avgRating * fData.atkMod * mData.atkMod;
+  const def = avgRating * fData.defMod * mData.defMod;
+  return { atk, def, overall: (atk + def) / 2 };
+}
+
+function startMatch(homeId, awayId) {
+  const home = G.teams[homeId]; const away = G.teams[awayId];
+  const homeXI = home.id === G.selectedTeamIdx ? G.currentMatch.playerXI : getBestXI(home, home.formation);
+  const awayXI = away.id === G.selectedTeamIdx ? G.currentMatch.playerXI : getBestXI(away, away.formation);
+  const hFormation = home.id === G.selectedTeamIdx ? G.currentMatch.formation : home.formation;
+  const aFormation = away.id === G.selectedTeamIdx ? G.currentMatch.formation : away.formation;
+  const hMentality = home.id === G.selectedTeamIdx ? G.currentMatch.mentality : away.rating > home.rating ? 'defensive' : 'balanced';
+  const aMentality = away.id === G.selectedTeamIdx ? G.currentMatch.mentality : home.rating > away.rating ? 'defensive' : 'balanced';
+  const hStr = calcTeamStrength(home, hFormation, hMentality, homeXI);
+  const aStr = calcTeamStrength(away, aFormation, aMentality, awayXI);
+  const matchupBonus = MATCHUP_BONUS[hFormation]?.[aFormation] || 1;
+  const matchupBonusAway = MATCHUP_BONUS[aFormation]?.[hFormation] || 1;
+
+  G.currentMatch = {
+    ...G.currentMatch,
+    homeId, awayId, homeXI, awayXI,
+    hStr: { ...hStr, atk: hStr.atk * matchupBonus },
+    aStr: { ...aStr, atk: aStr.atk * matchupBonusAway },
+    homeGoals: 0, awayGoals: 0,
+    homeScorers: [], awayScorers: [],
+    homePoss: 50, awayPoss: 50,
+    homeShots: 0, awayShots: 0,
+    homeShotsOT: 0, awayShotsOT: 0,
+    homeFouls: 0, awayFouls: 0,
+    homeCorners: 0, awayCorners: 0,
+    homeYellow: 0, awayYellow: 0,
+    homeRed: 0, awayRed: 0,
+    hFormation, aFormation, hMentality, aMentality,
+  };
+  G.matchEvents = [];
+  G.matchMinute = 0;
+  G.matchHalf = 1;
+  G.halftimeDone = false;
+  G.subsRemaining = 3;
+  G.penaltyShootout = null;
+
+  const totalStr = G.currentMatch.hStr.overall + G.currentMatch.aStr.overall;
+  G.currentMatch.homePoss = Math.round((G.currentMatch.hStr.overall / totalStr) * 100);
+  G.currentMatch.awayPoss = 100 - G.currentMatch.homePoss;
+
+  G.matchEvents.push({ minute:'', icon:'📋', text:'The teams are out and ready to go!', type:'info' });
+  G.matchEvents.push({ minute:"1'", icon:'▶️', text:'Kick-off! The match is underway.', type:'info' });
+
+  G.screen = 'MATCH';
+  render();
+  runMatchTick();
+}
+
+function runMatchTick() {
+  G.matchTimer = setInterval(() => {
+    G.matchMinute++;
+    const maxMin = G.matchHalf === 1 ? 45 : 90;
+    const injuryTime = G.matchHalf === 1 ? 47 : 93;
+
+    if (G.matchMinute > injuryTime) {
+      if (G.matchHalf === 1) {
+        clearInterval(G.matchTimer);
+        G.matchEvents.unshift({ minute:'HT', icon:'', text:`Half Time — ${G.teams[G.currentMatch.homeId].name} ${G.currentMatch.homeGoals} - ${G.currentMatch.awayGoals} ${G.teams[G.currentMatch.awayId].name}`, type:'halftime' });
+        G.matchHalf = 2;
+        G.halftimeDone = false;
+        render();
+        return;
+      } else {
+        clearInterval(G.matchTimer);
+        finishMatch();
+        return;
+      }
+    }
+
+    processMinute(G.matchMinute);
+    render();
+    const feed = document.querySelector('.commentary-feed');
+    if (feed) feed.scrollTop = 0;
+  }, 600);
+}
+
+function processMinute(min) {
+  const m = G.currentMatch;
+  const home = G.teams[m.homeId]; const away = G.teams[m.awayId];
+  const hAtk = m.hStr.atk - (m.homeRed * 5);
+  const aAtk = m.aStr.atk - (m.awayRed * 5);
+  const hDef = m.hStr.def - (m.homeRed * 3);
+  const aDef = m.aStr.def - (m.awayRed * 3);
+  const minStr = min > 90 ? `90+${min-90}'` : min > 45 && G.matchHalf === 1 ? `45+${min-45}'` : `${min}'`;
+
+  const r = Math.random();
+
+  if (r < 0.04) {
+    const isHome = Math.random() < hAtk / (hAtk + aAtk);
+    const atkTeam = isHome ? home : away;
+    const defStr = isHome ? aDef : hDef;
+    const atkStr = isHome ? hAtk : aAtk;
+    const goalProb = 0.3 * (atkStr / (atkStr + defStr)) * 1.5;
+    if (isHome) m.homeShots++; else m.awayShots++;
+    const attackers = (isHome ? m.homeXI : m.awayXI).filter(p=>p.pos==='FW'||p.pos==='MF');
+    const scorer = attackers[Math.floor(Math.random()*attackers.length)];
+
+    if (Math.random() < goalProb && scorer) {
+      if (isHome) { m.homeGoals++; m.homeShotsOT++; m.homeScorers.push({name:scorer.name,min:minStr}); }
+      else { m.awayGoals++; m.awayShotsOT++; m.awayScorers.push({name:scorer.name,min:minStr}); }
+      scorer.goals++;
+      addTopScorer(scorer.name, atkTeam.name, atkTeam.flag);
+      const tpl = GOAL_COMMS[Math.floor(Math.random()*GOAL_COMMS.length)];
+      G.matchEvents.unshift({ minute:minStr, icon:'⚽', text:tpl.replace('{player}',`<strong>${scorer.name}</strong>`).replace('{team}',atkTeam.name), type:'goal' });
+      document.getElementById('app')?.classList.add('goal-flash');
+      setTimeout(() => document.getElementById('app')?.classList.remove('goal-flash'), 1000);
+    } else {
+      if (isHome) m.homeShotsOT++; else m.awayShotsOT++;
+      const tpl = MISS_COMMS[Math.floor(Math.random()*MISS_COMMS.length)];
+      G.matchEvents.unshift({ minute:minStr, icon:'💨', text:tpl.replace('{player}',`<strong>${scorer?.name||'The striker'}</strong>`).replace('{team}',atkTeam.name), type:'chance' });
+    }
+  } else if (r < 0.055) {
+    const isHome = Math.random() < 0.5;
+    const team = isHome ? home : away;
+    const xi = isHome ? m.homeXI : m.awayXI;
+    const offender = xi.filter(p=>p.pos!=='GK')[Math.floor(Math.random()*(xi.length-1))];
+    if (offender) {
+      if (isHome) { m.homeYellow++; m.homeFouls++; } else { m.awayYellow++; m.awayFouls++; }
+      offender.cards++;
+      const tpl = YELLOW_COMMS[Math.floor(Math.random()*YELLOW_COMMS.length)];
+      G.matchEvents.unshift({ minute:minStr, icon:'🟨', text:tpl.replace('{player}',`<strong>${offender.name}</strong>`), type:'card-yellow' });
+    }
+  } else if (r < 0.057) {
+    const isHome = Math.random() < 0.5;
+    const team = isHome ? home : away;
+    const xi = isHome ? m.homeXI : m.awayXI;
+    const offender = xi.filter(p=>p.pos!=='GK')[Math.floor(Math.random()*(xi.length-1))];
+    if (offender) {
+      if (isHome) { m.homeRed++; m.homeFouls++; } else { m.awayRed++; m.awayFouls++; }
+      const count = 11 - (isHome ? m.homeRed : m.awayRed);
+      const tpl = RED_COMMS[Math.floor(Math.random()*RED_COMMS.length)];
+      G.matchEvents.unshift({ minute:minStr, icon:'🟥', text:tpl.replace('{player}',`<strong>${offender.name}</strong>`).replace('{team}',team.name).replace('{count}',count), type:'card-red' });
+    }
+  } else if (r < 0.10) {
+    const isHome = Math.random() < 0.5;
+    const team = isHome ? home : away;
+    if (isHome) m.homeCorners++; else m.awayCorners++;
+  } else if (r < 0.15) {
+    if (isHome) m.homeFouls++; else m.awayFouls++;
+    var isHome = Math.random() < 0.5;
+  }
+
+  if (min % 8 === 0 || min === 1) {
+    const totalStr = m.hStr.overall + m.aStr.overall;
+    const basePoss = (m.hStr.overall / totalStr) * 100;
+    m.homePoss = Math.round(basePoss + (Math.random() * 8 - 4));
+    m.homePoss = Math.max(30, Math.min(70, m.homePoss));
+    m.awayPoss = 100 - m.homePoss;
+  }
+
+  if (r >= 0.15 && r < 0.20 && min % 5 === 0) {
+    const isHome = Math.random() < 0.5;
+    const team = isHome ? home : away;
+    const xi = isHome ? m.homeXI : m.awayXI;
+    const player = xi[Math.floor(Math.random()*xi.length)];
+    const tpl = GENERAL_COMMS[Math.floor(Math.random()*GENERAL_COMMS.length)];
+    G.matchEvents.unshift({ minute:minStr, icon:'📝', text:tpl.replace('{player}',`<strong>${player?.name||'A player'}</strong>`).replace('{team}',team.name), type:'info' });
+  }
+}
+
+function finishMatch() {
+  const m = G.currentMatch;
+  const isKnockout = G.stage !== 'GROUP';
+
+  if (isKnockout && m.homeGoals === m.awayGoals) {
+    G.matchEvents.unshift({ minute:'90\'', icon:'⏱️', text:'Full time! The scores are level — we go to extra time.', type:'fulltime' });
+    render();
+    setTimeout(() => runExtraTime(), 1500);
+    return;
+  }
+
+  endMatch();
+}
+
+function runExtraTime() {
+  G.matchEvents.unshift({ minute:'ET', icon:'▶️', text:'Extra time begins!', type:'info' });
+  G.matchMinute = 90;
+  G.matchHalf = 3;
+  render();
+  G.matchTimer = setInterval(() => {
+    G.matchMinute++;
+    if (G.matchMinute > 120) {
+      clearInterval(G.matchTimer);
+      const m = G.currentMatch;
+      if (m.homeGoals === m.awayGoals) {
+        G.matchEvents.unshift({ minute:'120\'', icon:'⏱️', text:'Still level after extra time! Penalty shootout!', type:'fulltime' });
+        render();
+        setTimeout(() => runPenalties(), 1500);
+      } else {
+        endMatch();
+      }
+      return;
+    }
+    processMinute(G.matchMinute);
+    render();
+    const feed = document.querySelector('.commentary-feed');
+    if (feed) feed.scrollTop = 0;
+  }, 400);
+}
+
+function runPenalties() {
+  const m = G.currentMatch;
+  const home = G.teams[m.homeId]; const away = G.teams[m.awayId];
+  let hPen = 0; let aPen = 0;
+  const results = [];
+  const hShooters = m.homeXI.filter(p=>p.pos!=='GK').sort((a,b)=>b.rating-a.rating);
+  const aShooters = m.awayXI.filter(p=>p.pos!=='GK').sort((a,b)=>b.rating-a.rating);
+
+  for (let i = 0; i < 5; i++) {
+    const hScores = Math.random() < 0.75;
+    if (hScores) hPen++;
+    results.push({ team: home.name, player: hShooters[i]?.name || 'Player', scored: hScores });
+
+    const aScores = Math.random() < 0.75;
+    if (aScores) aPen++;
+    results.push({ team: away.name, player: aShooters[i]?.name || 'Player', scored: aScores });
+
+    const remaining = 5 - i - 1;
+    if (hPen > aPen + remaining || aPen > hPen + remaining) break;
+  }
+
+  if (hPen === aPen) {
+    let round = 5;
+    while (hPen === aPen) {
+      const hS = Math.random() < 0.7; if (hS) hPen++;
+      const aS = Math.random() < 0.7; if (aS) aPen++;
+      results.push({ team: home.name, player: hShooters[round % hShooters.length]?.name || 'Player', scored: hS });
+      results.push({ team: away.name, player: aShooters[round % aShooters.length]?.name || 'Player', scored: aS });
+      round++;
+      if (round > 15) { hPen++; break; }
+    }
+  }
+
+  G.penaltyShootout = { homePen: hPen, awayPen: aPen, results };
+
+  results.forEach((r, i) => {
+    const icon = r.scored ? '⚽' : '❌';
+    G.matchEvents.unshift({ minute: 'PEN', icon, text: `<strong>${r.player}</strong> (${r.team}) — ${r.scored ? 'SCORES!' : 'SAVED!'}`, type: r.scored ? 'goal' : 'chance' });
+  });
+
+  G.matchEvents.unshift({ minute: 'PEN', icon: '🏆', text: `${hPen > aPen ? home.name : away.name} wins the shootout ${Math.max(hPen,aPen)}-${Math.min(hPen,aPen)}!`, type: 'goal' });
+
+  if (hPen > aPen) m.homeGoals = m.awayGoals + 0.5;
+  else m.awayGoals = m.homeGoals + 0.5;
+
+  endMatch();
+}
+
+function endMatch() {
+  const m = G.currentMatch;
+  G.matchEvents.unshift({ minute:"FT", icon:'🔔', text:`Full Time! ${G.teams[m.homeId].name} ${Math.floor(m.homeGoals)} - ${Math.floor(m.awayGoals)} ${G.teams[m.awayId].name}${G.penaltyShootout ? ` (${G.penaltyShootout.homePen}-${G.penaltyShootout.awayPen} pens)` : ''}`, type:'fulltime' });
+
+  const pid = G.selectedTeamIdx;
+  const isHome = m.homeId === pid;
+  const pGoals = isHome ? Math.floor(m.homeGoals) : Math.floor(m.awayGoals);
+  const oGoals = isHome ? Math.floor(m.awayGoals) : Math.floor(m.homeGoals);
+  G.playerRecord.gf += pGoals;
+  G.playerRecord.ga += oGoals;
+  if (pGoals > oGoals || (G.penaltyShootout && ((isHome && G.penaltyShootout.homePen > G.penaltyShootout.awayPen) || (!isHome && G.penaltyShootout.awayPen > G.penaltyShootout.homePen)))) G.playerRecord.w++;
+  else if (pGoals < oGoals || (G.penaltyShootout && ((isHome && G.penaltyShootout.homePen < G.penaltyShootout.awayPen) || (!isHome && G.penaltyShootout.awayPen < G.penaltyShootout.homePen)))) G.playerRecord.l++;
+  else G.playerRecord.d++;
+
+  if (G.stage === 'GROUP') {
+    const gm = G.groupMatches.find(gm => gm.home === m.homeId && gm.away === m.awayId && gm.matchday === G.groupMatchday);
+    if (gm) { gm.homeGoals = Math.floor(m.homeGoals); gm.awayGoals = Math.floor(m.awayGoals); gm.played = true; }
+    simOtherGroupMatches();
+  } else {
+    const bm = G.bracket[G.stage].find(bm => bm.home === m.homeId && bm.away === m.awayId);
+    if (bm) {
+      bm.homeGoals = Math.floor(m.homeGoals); bm.awayGoals = Math.floor(m.awayGoals); bm.played = true;
+      if (G.penaltyShootout) {
+        bm.winner = G.penaltyShootout.homePen > G.penaltyShootout.awayPen ? m.homeId : m.awayId;
+      } else {
+        bm.winner = m.homeGoals > m.awayGoals ? m.homeId : m.awayId;
+      }
+      const loser = bm.winner === m.homeId ? m.awayId : m.homeId;
+      G.teams[loser].eliminated = true;
+    }
+    simOtherKnockoutMatches();
+  }
+
+  m.homeXI.forEach(p => { p.fitness = Math.max(40, p.fitness - (8 + Math.floor(Math.random()*8))); });
+  m.awayXI.forEach(p => { p.fitness = Math.max(40, p.fitness - (8 + Math.floor(Math.random()*8))); });
+  const pt = G.teams[pid];
+  pt.players.forEach(p => {
+    if (!m.homeXI.includes(p) && !m.awayXI.includes(p)) {
+      p.fitness = Math.min(100, p.fitness + 10);
+    }
+  });
+
+  G.screen = 'POST_MATCH';
+  render();
+}
+
+function continueAfterMatch() {
+  if (G.stage === 'GROUP') {
+    advanceGroupStage();
+    if (G.stage !== 'GROUP') {
+      if (isPlayerEliminated()) { G.screen = 'END'; }
+      else { G.screen = 'DASHBOARD'; }
+    } else {
+      G.screen = 'DASHBOARD';
+    }
+  } else {
+    if (isPlayerEliminated()) { G.screen = 'END'; }
+    else {
+      if (G.stage === 'FINAL' && G.bracket.FINAL[0]?.played) { G.screen = 'END'; }
+      else { advanceKnockout(); G.screen = 'DASHBOARD'; }
+    }
+  }
+  render();
+}
+
+// ============================
+// UI RENDERING
+// ============================
+function render() {
+  const app = document.getElementById('app');
+  switch (G.screen) {
+    case 'TITLE': app.innerHTML = renderTitle(); break;
+    case 'TEAM_SELECT': app.innerHTML = renderTeamSelect(); break;
+    case 'DASHBOARD': app.innerHTML = renderDashboard(); break;
+    case 'PRE_MATCH': app.innerHTML = renderPreMatch(); break;
+    case 'MATCH': app.innerHTML = renderMatch(); break;
+    case 'POST_MATCH': app.innerHTML = renderPostMatch(); break;
+    case 'END': app.innerHTML = renderEnd(); break;
+  }
+  attachEvents();
+}
+
+function renderTitle() {
+  return `
+    <div class="title-screen">
+      <div class="title-trophy">🏆</div>
+      <div class="title-main">WORLD CUP<br>MANAGER</div>
+      <div class="title-sub">2026 Edition</div>
+      <div class="title-desc">Build your squad, set your tactics, and lead your nation through the World Cup. Every decision counts.</div>
+      <button class="btn btn-gold mt-2" data-action="start">Begin Tournament</button>
+    </div>`;
+}
+
+function renderTeamSelect() {
+  const cards = G.teams.map((t, i) => {
+    const stars = t.rating >= 88 ? '★★★★★' : t.rating >= 84 ? '★★★★' : t.rating >= 80 ? '★★★' : t.rating >= 76 ? '★★' : '★';
+    return `<div class="team-card ${G.selectedTeamIdx === i ? 'selected' : ''}" data-action="selectTeam" data-idx="${i}">
+      <div class="team-flag">${t.flag}</div>
+      <div class="team-info">
+        <div class="team-name">${t.name}</div>
+        <div class="team-stars">${stars}</div>
+        <div class="team-rating">${t.rating} OVR</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const confirmBar = G.selectedTeamIdx !== null ? `
+    <div class="confirm-bar visible">
+      <div class="team-preview">${G.teams[G.selectedTeamIdx].flag} <span>${G.teams[G.selectedTeamIdx].name}</span> selected</div>
+      <button class="btn btn-gold btn-sm" data-action="confirmTeam">Confirm & Draw Groups</button>
+    </div>` : `<div class="confirm-bar"></div>`;
+
+  return `
+    <div class="screen-header">
+      <h2>Choose Your Nation</h2>
+      <p>Select the team you'll manage through the World Cup</p>
+    </div>
+    <div class="team-grid">${cards}</div>
+    ${confirmBar}`;
+}
+
+function renderDashboard() {
+  const team = G.teams[G.selectedTeamIdx];
+  const stageLabels = { GROUP: `Group Stage — Matchday ${G.groupMatchday + 1}`, R16: 'Round of 16', QF: 'Quarter-Finals', SF: 'Semi-Finals', FINAL: 'Final' };
+  const nextMatch = getPlayerNextMatch();
+
+  let mainContent = '';
+  if (G.stage === 'GROUP') {
+    const standings = getGroupStandings(team.group);
+    const groupLetter = String.fromCharCode(65 + team.group);
+    mainContent = `
+      <div class="card">
+        <div class="card-title">Group ${groupLetter} Standings</div>
+        <div class="card-body">
+          <table>
+            <tr><th style="width:30px">#</th><th></th><th>Team</th><th class="c">MP</th><th class="c">W</th><th class="c">D</th><th class="c">L</th><th class="c">GF</th><th class="c">GA</th><th class="c">GD</th><th class="r">Pts</th></tr>
+            ${standings.map((s,i) => {
+              const t = G.teams[s.id];
+              const isPlayer = s.id === G.selectedTeamIdx;
+              const qualified = i < 2 && G.groupMatchday >= 3;
+              return `<tr class="${isPlayer?'highlight':''} ${qualified?'qualified':''}">
+                <td><span class="pos-badge">${i+1}</span></td>
+                <td>${t.flag}</td>
+                <td>${t.name}</td>
+                <td class="c">${s.mp}</td><td class="c">${s.w}</td><td class="c">${s.d}</td><td class="c">${s.l}</td>
+                <td class="c">${s.gf}</td><td class="c">${s.ga}</td><td class="c">${s.gf-s.ga>0?'+':''}${s.gf-s.ga}</td>
+                <td class="r" style="font-weight:700;color:var(--gold)">${s.pts}</td>
+              </tr>`;
+            }).join('')}
+          </table>
+        </div>
+      </div>`;
+
+    if (G.otherResults.length > 0) {
+      mainContent += `<div class="other-results"><div class="card"><div class="card-title">Other Results — Matchday ${G.groupMatchday}</div><div class="card-body">
+        ${G.otherResults.map(r => `<div class="result-item">
+          <span class="result-team home">${G.teams[r.home].flag} ${G.teams[r.home].name}</span>
+          <span class="result-score">${r.homeGoals} - ${r.awayGoals}</span>
+          <span class="result-team">${G.teams[r.away].name} ${G.teams[r.away].flag}</span>
+        </div>`).join('')}
+      </div></div></div>`;
+    }
+  } else {
+    mainContent = renderBracketView();
+  }
+
+  let nextMatchCard = '';
+  if (nextMatch) {
+    const opp = G.teams[nextMatch.home === G.selectedTeamIdx ? nextMatch.away : nextMatch.home];
+    nextMatchCard = `
+      <div class="card">
+        <div class="card-title">Next Match</div>
+        <div class="next-match">
+          <div class="match-label">${stageLabels[G.stage]}</div>
+          <div class="vs">
+            <div class="vs-team"><div class="vs-flag">${team.flag}</div><div class="vs-name">${team.name}</div><div class="vs-rating">${team.rating} OVR</div></div>
+            <div class="vs-divider">vs</div>
+            <div class="vs-team"><div class="vs-flag">${opp.flag}</div><div class="vs-name">${opp.name}</div><div class="vs-rating">${opp.rating} OVR</div></div>
+          </div>
+          <button class="btn btn-gold mt-1" data-action="prepareMatch">Prepare Tactics</button>
+        </div>
+      </div>`;
+  }
+
+  const scorers = getTopScorersList();
+  const scorerHtml = scorers.length > 0 ? scorers.map(s => `
+    <div class="scorer-row">
+      <span class="scorer-team">${s.flag}</span>
+      <span class="scorer-name">${s.name}</span>
+      <span class="scorer-goals">${s.goals}</span>
+    </div>`).join('') : '<div style="color:var(--text-muted);font-size:0.8rem;padding:0.5rem 0;">No goals scored yet</div>';
+
+  const fitnessHtml = team.players.slice(0,11).map(p => {
+    const col = p.fitness > 70 ? 'var(--green)' : p.fitness > 40 ? 'var(--yellow)' : 'var(--red)';
+    return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.2rem 0;font-size:0.75rem;">
+      <span class="player-pos ${p.pos.toLowerCase()}" style="font-size:0.55rem;padding:0.1rem 0.25rem;">${p.pos}</span>
+      <span style="flex:1">${p.name}</span>
+      <div class="player-fitness-bar"><div class="player-fitness-fill" style="width:${p.fitness}%;background:${col}"></div></div>
+      <span style="font-family:var(--mono);font-size:0.65rem;color:${col};min-width:28px;text-align:right">${p.fitness}%</span>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="dashboard">
+      <div class="dash-header">
+        <div class="dash-team">
+          <span class="flag">${team.flag}</span>
+          <span class="name">${team.name}</span>
+          <span style="color:var(--text-muted);font-size:0.8rem;font-family:var(--mono)">${G.playerRecord.w}W ${G.playerRecord.d}D ${G.playerRecord.l}L</span>
+        </div>
+        <div class="dash-stage">${stageLabels[G.stage]}</div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-main">
+          ${mainContent}
+          ${G.stage !== 'GROUP' && G.otherResults.length > 0 ? `<div class="card mt-1"><div class="card-title">Other ${G.stage} Results</div><div class="card-body">
+            ${G.otherResults.map(r => `<div class="result-item">
+              <span class="result-team home">${G.teams[r.home].flag} ${G.teams[r.home].name}</span>
+              <span class="result-score">${r.homeGoals}${r.winner?' ':'  - '}${r.awayGoals}</span>
+              <span class="result-team">${G.teams[r.away].name} ${G.teams[r.away].flag}</span>
+            </div>`).join('')}
+          </div></div>` : ''}
+        </div>
+        <div class="dash-side">
+          ${nextMatchCard}
+          <div class="card">
+            <div class="card-title">Top Scorers</div>
+            <div class="card-body">${scorerHtml}</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Squad Fitness</div>
+            <div class="card-body">${fitnessHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderBracketView() {
+  const stages = ['R16','QF','SF','FINAL'];
+  const stageNames = { R16:'Round of 16', QF:'Quarter-Finals', SF:'Semi-Finals', FINAL:'Final' };
+  let html = '<div class="card"><div class="card-title">Tournament Bracket</div><div class="card-body"><div class="bracket-rounds">';
+
+  for (const stage of stages) {
+    const matches = G.bracket[stage];
+    if (!matches || matches.length === 0) break;
+    html += `<div><div class="bracket-round-header">${stageNames[stage]}</div><div class="bracket-matches">`;
+    matches.forEach(m => {
+      const isPlayerMatch = m.home === G.selectedTeamIdx || m.away === G.selectedTeamIdx;
+      const ht = G.teams[m.home]; const at = G.teams[m.away];
+      const homeWin = m.played && m.winner === m.home;
+      const awayWin = m.played && m.winner === m.away;
+      html += `<div class="bracket-match ${isPlayerMatch?'player-match':''}">
+        <div class="bracket-team-row ${homeWin?'winner':''} ${m.played&&!homeWin?'loser':''}">
+          <span class="bflag">${ht.flag}</span><span class="bname">${ht.name}</span>
+          ${m.played?`<span class="bscore">${m.homeGoals}</span>`:''}
+        </div>
+        <div class="bracket-team-row ${awayWin?'winner':''} ${m.played&&!awayWin?'loser':''}">
+          <span class="bflag">${at.flag}</span><span class="bname">${at.name}</span>
+          ${m.played?`<span class="bscore">${m.awayGoals}</span>`:''}
+        </div>
+      </div>`;
+    });
+    html += '</div></div>';
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderPreMatch() {
+  const team = G.teams[G.selectedTeamIdx];
+  const nextMatch = getPlayerNextMatch();
+  if (!nextMatch) return '<div>No match found</div>';
+  const oppId = nextMatch.home === G.selectedTeamIdx ? nextMatch.away : nextMatch.home;
+  const opp = G.teams[oppId];
+  const isHome = nextMatch.home === G.selectedTeamIdx;
+  const formation = G.currentMatch?.formation || '4-3-3';
+  const mentality = G.currentMatch?.mentality || 'balanced';
+  const xi = G.currentMatch?.playerXI || getBestXI(team, formation);
+
+  if (!G.currentMatch) {
+    G.currentMatch = { formation, mentality, playerXI: xi, homeId: nextMatch.home, awayId: nextMatch.away };
+  }
+
+  const pitchPositions = PITCH_POS[formation];
+  const pitchDots = xi.map((p, i) => {
+    if (!pitchPositions[i]) return '';
+    return `<div class="pitch-dot" style="left:${pitchPositions[i][0]}%;top:${pitchPositions[i][1]}%">
+      <div class="dot">${p.rating}</div>
+      <div class="dot-name">${p.name.split(' ').pop()}</div>
+    </div>`;
+  }).join('');
+
+  const starters = xi.map((p,i) => renderPlayerRow(p, true, i)).join('');
+  const bench = team.players.filter(p => !xi.includes(p)).map((p,i) => renderPlayerRow(p, false, i)).join('');
+
+  const stageLabels = { GROUP: `Group Stage — Matchday ${G.groupMatchday + 1}`, R16: 'Round of 16', QF: 'Quarter-Finals', SF: 'Semi-Finals', FINAL: 'Final' };
+
+  return `
+    <div class="prematch">
+      <div class="prematch-header">
+        <div class="match-label">${stageLabels[G.stage]}</div>
+        <div class="prematch-vs">
+          <div class="prematch-team"><div class="flag">${isHome?team.flag:opp.flag}</div><div class="name">${isHome?team.name:opp.name}</div><div class="rating">${isHome?team.rating:opp.rating} OVR</div></div>
+          <div class="prematch-divider">vs</div>
+          <div class="prematch-team"><div class="flag">${isHome?opp.flag:team.flag}</div><div class="name">${isHome?opp.name:team.name}</div><div class="rating">${isHome?opp.rating:team.rating} OVR</div></div>
+        </div>
+      </div>
+
+      <div class="tactic-section">
+        <div class="tactic-label">Formation</div>
+        <div class="tactic-options">
+          ${Object.keys(FORMATIONS).map(f => `<button class="tactic-btn ${formation===f?'active':''}" data-action="setFormation" data-val="${f}">${f}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="tactic-section">
+        <div class="tactic-label">Mentality</div>
+        <div class="tactic-options">
+          ${Object.keys(MENTALITIES).map(m => `<button class="tactic-btn ${mentality===m?'active':''}" data-action="setMentality" data-val="${m}">${MENTALITIES[m].label}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="tactic-section">
+        <div class="tactic-label">Formation Preview</div>
+        <div class="pitch-container">
+          <div class="pitch">
+            <div class="pitch-line"></div>
+            <div class="pitch-circle"></div>
+            <div class="pitch-center-dot"></div>
+            <div class="pitch-box-top"></div>
+            <div class="pitch-box-bottom"></div>
+            ${pitchDots}
+          </div>
+        </div>
+      </div>
+
+      <div class="tactic-section">
+        <div class="tactic-label">Squad Selection</div>
+        <div class="swap-hint">Click a starter, then click a bench player of the same position to swap them</div>
+        <div class="lineup-grid">
+          <div class="lineup-section">
+            <h4>Starting XI</h4>
+            ${starters}
+          </div>
+          <div class="lineup-section">
+            <h4>Substitutes</h4>
+            ${bench}
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:1.5rem 0;">
+        <button class="btn btn-gold" data-action="startMatch">Kick Off</button>
+        <button class="btn btn-outline" data-action="backToDash" style="margin-left:0.5rem">Back</button>
+      </div>
+    </div>`;
+}
+
+function renderPlayerRow(p, isXI, idx) {
+  const fitCol = p.fitness > 70 ? 'var(--green)' : p.fitness > 40 ? 'var(--yellow)' : 'var(--red)';
+  const selected = G.currentMatch?.swapSelect === p.name;
+  return `<div class="player-row ${isXI?'in-xi':''} ${selected?'selected-out':''}" data-action="${isXI?'swapOut':'swapIn'}" data-player="${p.name}" data-pos="${p.pos}">
+    <span class="player-pos ${p.pos.toLowerCase()}">${p.pos}</span>
+    <span class="player-name-cell">${p.name}</span>
+    <span class="player-rating-cell">${p.rating}</span>
+    <div class="player-fitness-bar"><div class="player-fitness-fill" style="width:${p.fitness}%;background:${fitCol}"></div></div>
+  </div>`;
+}
+
+function renderMatch() {
+  const m = G.currentMatch;
+  if (!m) return '';
+  const home = G.teams[m.homeId]; const away = G.teams[m.awayId];
+  const minDisplay = G.matchMinute > 90 ? `90+${G.matchMinute-90}'` : G.matchMinute > 45 && G.matchHalf === 1 ? `45+${G.matchMinute-45}'` : `${G.matchMinute}'`;
+  const isRunning = G.matchTimer !== null;
+  const isHalftime = G.matchHalf === 2 && !G.halftimeDone;
+
+  const eventsHtml = G.matchEvents.map(e => {
+    let cls = 'commentary-event';
+    if (e.type === 'goal') cls += ' ev-goal';
+    if (e.type === 'card-yellow') cls += ' ev-card-yellow';
+    if (e.type === 'card-red') cls += ' ev-card-red';
+    if (e.type === 'halftime' || e.type === 'fulltime') cls = 'commentary-event ev-halftime';
+    return `<div class="${cls}">
+      <span class="ev-minute">${e.minute}</span>
+      <span class="ev-icon">${e.icon}</span>
+      <span class="ev-text">${e.text}</span>
+    </div>`;
+  }).join('');
+
+  const statsHtml = `
+    <div class="stat-card">
+      <div class="stat-label">Possession</div>
+      <div class="stat-bar-row">
+        <span class="stat-val">${m.homePoss}%</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill home" style="width:${m.homePoss}%"></div></div>
+        <span class="stat-val">${m.awayPoss}%</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Shots</div>
+      <div class="stat-bar-row">
+        <span class="stat-val">${m.homeShots}</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill home" style="width:${m.homeShots+m.awayShots?m.homeShots/(m.homeShots+m.awayShots)*100:50}%"></div></div>
+        <span class="stat-val">${m.awayShots}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">On Target</div>
+      <div class="stat-bar-row">
+        <span class="stat-val">${m.homeShotsOT}</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill home" style="width:${m.homeShotsOT+m.awayShotsOT?m.homeShotsOT/(m.homeShotsOT+m.awayShotsOT)*100:50}%"></div></div>
+        <span class="stat-val">${m.awayShotsOT}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Fouls</div>
+      <div class="stat-bar-row">
+        <span class="stat-val">${m.homeFouls}</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill home" style="width:${m.homeFouls+m.awayFouls?m.homeFouls/(m.homeFouls+m.awayFouls)*100:50}%"></div></div>
+        <span class="stat-val">${m.awayFouls}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Corners</div>
+      <div class="stat-bar-row">
+        <span class="stat-val">${m.homeCorners}</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill home" style="width:${m.homeCorners+m.awayCorners?m.homeCorners/(m.homeCorners+m.awayCorners)*100:50}%"></div></div>
+        <span class="stat-val">${m.awayCorners}</span>
+      </div>
+    </div>`;
+
+  let halftimePanel = '';
+  if (isHalftime) {
+    halftimePanel = `<div class="halftime-panel">
+      <h3>⏸️ Half Time</h3>
+      <p style="color:var(--text-sec);font-size:0.85rem;margin-bottom:1rem">${home.name} ${m.homeGoals} - ${m.awayGoals} ${away.name}</p>
+      <button class="btn btn-gold btn-sm" data-action="resumeMatch">Start Second Half</button>
+    </div>`;
+  }
+
+  return `
+    <div class="match-screen">
+      <div class="match-score-bar">
+        <div class="match-team-side">
+          <div class="match-team-flag">${home.flag}</div>
+          <div class="match-team-name">${home.name}</div>
+        </div>
+        <div class="match-scores">
+          <div class="match-score-num">${Math.floor(m.homeGoals)}</div>
+          <div class="match-score-sep">:</div>
+          <div class="match-score-num">${Math.floor(m.awayGoals)}</div>
+        </div>
+        <div class="match-team-side">
+          <div class="match-team-flag">${away.flag}</div>
+          <div class="match-team-name">${away.name}</div>
+        </div>
+      </div>
+      <div class="match-minute ${G.screen==='POST_MATCH'?'finished':isHalftime?'':'pulsing'}">${isHalftime?'HALF TIME':minDisplay}</div>
+      ${halftimePanel}
+      <div class="match-body">
+        <div class="commentary-feed">${eventsHtml}</div>
+        <div class="match-stats">${statsHtml}</div>
+      </div>
+    </div>`;
+}
+
+function renderPostMatch() {
+  const m = G.currentMatch;
+  const home = G.teams[m.homeId]; const away = G.teams[m.awayId];
+  const pid = G.selectedTeamIdx;
+  const isHome = m.homeId === pid;
+  const pGoals = isHome ? Math.floor(m.homeGoals) : Math.floor(m.awayGoals);
+  const oGoals = isHome ? Math.floor(m.awayGoals) : Math.floor(m.homeGoals);
+  let resultText, resultClass;
+  if (G.penaltyShootout) {
+    const pWon = (isHome && G.penaltyShootout.homePen > G.penaltyShootout.awayPen) || (!isHome && G.penaltyShootout.awayPen > G.penaltyShootout.homePen);
+    resultText = pWon ? 'Victory (Penalties)' : 'Defeated (Penalties)';
+    resultClass = pWon ? 'result-win' : 'result-loss';
+  } else if (pGoals > oGoals) { resultText = 'Victory'; resultClass = 'result-win'; }
+  else if (pGoals < oGoals) { resultText = 'Defeat'; resultClass = 'result-loss'; }
+  else { resultText = 'Draw'; resultClass = 'result-draw'; }
+
+  const scorersHtml = [...m.homeScorers.map(s=>({...s,side:'home',team:home.name})), ...m.awayScorers.map(s=>({...s,side:'away',team:away.name}))]
+    .sort((a,b) => parseInt(a.min) - parseInt(b.min))
+    .map(s => `<div class="goal-item">
+      <span class="goal-side home" style="${s.side==='home'?'':'visibility:hidden'}">${s.side==='home'?`⚽ ${s.name} ${s.min}`:''}</span>
+      <span class="goal-side away" style="${s.side==='away'?'':'visibility:hidden'}">${s.side==='away'?`${s.min} ${s.name} ⚽`:''}</span>
+    </div>`).join('');
+
+  const statsRows = [
+    [m.homePoss+'%', 'Possession', m.awayPoss+'%'],
+    [m.homeShots, 'Shots', m.awayShots],
+    [m.homeShotsOT, 'On Target', m.awayShotsOT],
+    [m.homeFouls, 'Fouls', m.awayFouls],
+    [m.homeCorners, 'Corners', m.awayCorners],
+    [m.homeYellow, 'Yellow Cards', m.awayYellow],
+    [m.homeRed, 'Red Cards', m.awayRed],
+  ].map(([h,l,a]) => `<div class="stat-compare-row"><span class="sv">${h}</span><span class="sl">${l}</span><span class="sv">${a}</span></div>`).join('');
+
+  return `
+    <div class="postmatch">
+      <div class="postmatch-result">
+        <div class="match-label" style="margin-bottom:0.5rem">${resultText}</div>
+        <div class="postmatch-teams">
+          <div class="postmatch-team"><div class="flag">${home.flag}</div><div class="name">${home.name}</div></div>
+          <div class="postmatch-score">${Math.floor(m.homeGoals)} — ${Math.floor(m.awayGoals)}</div>
+          <div class="postmatch-team"><div class="flag">${away.flag}</div><div class="name">${away.name}</div></div>
+        </div>
+        ${G.penaltyShootout ? `<div style="color:var(--text-muted);font-size:0.8rem;margin-top:0.5rem;">(${G.penaltyShootout.homePen} - ${G.penaltyShootout.awayPen} on penalties)</div>` : ''}
+        <div class="${resultClass}" style="font-size:1.4rem;font-weight:800;margin-top:0.5rem">${resultText.toUpperCase()}</div>
+      </div>
+
+      ${scorersHtml ? `<div class="card"><div class="card-title">Goals</div><div class="card-body"><div class="goals-list">${scorersHtml}</div></div></div>` : ''}
+
+      <div class="card mt-1">
+        <div class="card-title">Match Statistics</div>
+        <div class="card-body">
+          <div class="stats-comparison">
+            <div class="stat-compare-row"><span class="sv" style="font-weight:700">${home.name}</span><span class="sl"></span><span class="sv" style="font-weight:700">${away.name}</span></div>
+            ${statsRows}
+          </div>
+        </div>
+      </div>
+
+      ${G.otherResults.length > 0 ? `
+      <div class="card mt-1">
+        <div class="card-title">Other Results</div>
+        <div class="card-body">
+          ${G.otherResults.map(r => `<div class="result-item">
+            <span class="result-team home">${G.teams[r.home].flag} ${G.teams[r.home].name}</span>
+            <span class="result-score">${r.homeGoals} - ${r.awayGoals}</span>
+            <span class="result-team">${G.teams[r.away].name} ${G.teams[r.away].flag}</span>
+          </div>`).join('')}
+        </div>
+      </div>` : ''}
+
+      <div style="text-align:center;padding:2rem 0">
+        <button class="btn btn-gold" data-action="continue">Continue</button>
+      </div>
+    </div>`;
+}
+
+function renderEnd() {
+  const team = G.teams[G.selectedTeamIdx];
+  const champion = isPlayerChampion();
+
+  return `
+    <div class="end-screen">
+      <div class="end-trophy">${champion ? '🏆' : '😔'}</div>
+      <div class="end-title ${champion?'champion':''}">${champion ? 'WORLD CHAMPIONS!' : 'Tournament Over'}</div>
+      <div class="end-subtitle">${champion ? `${team.flag} ${team.name} lift the World Cup!` : `${team.flag} ${team.name} have been eliminated.`}</div>
+      <div class="end-stats">
+        <div class="end-stat"><div class="val">${G.playerRecord.w}</div><div class="lbl">Wins</div></div>
+        <div class="end-stat"><div class="val">${G.playerRecord.d}</div><div class="lbl">Draws</div></div>
+        <div class="end-stat"><div class="val">${G.playerRecord.l}</div><div class="lbl">Losses</div></div>
+        <div class="end-stat"><div class="val">${G.playerRecord.gf}</div><div class="lbl">Goals For</div></div>
+        <div class="end-stat"><div class="val">${G.playerRecord.ga}</div><div class="lbl">Goals Against</div></div>
+        <div class="end-stat"><div class="val">${G.playerRecord.gf - G.playerRecord.ga > 0 ? '+' : ''}${G.playerRecord.gf - G.playerRecord.ga}</div><div class="lbl">Goal Diff</div></div>
+      </div>
+      ${getTopScorersList().length > 0 ? `
+        <div class="card" style="max-width:350px;width:100%;margin:0 auto;">
+          <div class="card-title">Golden Boot</div>
+          <div class="card-body">
+            ${getTopScorersList().slice(0,5).map(s => `<div class="scorer-row"><span class="scorer-team">${s.flag}</span><span class="scorer-name">${s.name}</span><span class="scorer-goals">${s.goals}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <button class="btn btn-gold mt-2" data-action="restart">Play Again</button>
+    </div>`;
+}
+
+// ============================
+// EVENT HANDLERS
+// ============================
+function attachEvents() {
+  document.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', handleAction);
+  });
+}
+
+function handleAction(e) {
+  const el = e.currentTarget;
+  const action = el.dataset.action;
+
+  switch(action) {
+    case 'start':
+      initTeams();
+      G.screen = 'TEAM_SELECT';
+      render();
+      break;
+
+    case 'selectTeam':
+      G.selectedTeamIdx = parseInt(el.dataset.idx);
+      render();
+      break;
+
+    case 'confirmTeam':
+      setupGroupMatches();
+      G.stage = 'GROUP';
+      G.groupMatchday = 0;
+      G.otherResults = [];
+      G.screen = 'DASHBOARD';
+      render();
+      break;
+
+    case 'prepareMatch': {
+      const nm = getPlayerNextMatch();
+      if (!nm) return;
+      const team = G.teams[G.selectedTeamIdx];
+      const formation = '4-3-3';
+      G.currentMatch = {
+        formation,
+        mentality: 'balanced',
+        playerXI: getBestXI(team, formation),
+        homeId: nm.home,
+        awayId: nm.away,
+        swapSelect: null,
+      };
+      G.screen = 'PRE_MATCH';
+      render();
+      break;
+    }
+
+    case 'setFormation': {
+      const f = el.dataset.val;
+      G.currentMatch.formation = f;
+      G.currentMatch.playerXI = getBestXI(G.teams[G.selectedTeamIdx], f);
+      G.currentMatch.swapSelect = null;
+      render();
+      break;
+    }
+
+    case 'setMentality':
+      G.currentMatch.mentality = el.dataset.val;
+      render();
+      break;
+
+    case 'swapOut': {
+      const name = el.dataset.player;
+      if (G.currentMatch.swapSelect === name) {
+        G.currentMatch.swapSelect = null;
+      } else {
+        G.currentMatch.swapSelect = name;
+      }
+      render();
+      break;
+    }
+
+    case 'swapIn': {
+      if (!G.currentMatch.swapSelect) return;
+      const outName = G.currentMatch.swapSelect;
+      const inName = el.dataset.player;
+      const inPos = el.dataset.pos;
+      const team = G.teams[G.selectedTeamIdx];
+      const outPlayer = G.currentMatch.playerXI.find(p => p.name === outName);
+      const inPlayer = team.players.find(p => p.name === inName);
+      if (outPlayer && inPlayer && outPlayer.pos === inPlayer.pos) {
+        const idx = G.currentMatch.playerXI.indexOf(outPlayer);
+        G.currentMatch.playerXI[idx] = inPlayer;
+        G.currentMatch.swapSelect = null;
+      } else if (outPlayer && inPlayer) {
+        const idx = G.currentMatch.playerXI.indexOf(outPlayer);
+        G.currentMatch.playerXI[idx] = inPlayer;
+        G.currentMatch.swapSelect = null;
+      }
+      render();
+      break;
+    }
+
+    case 'startMatch':
+      startMatch(G.currentMatch.homeId, G.currentMatch.awayId);
+      break;
+
+    case 'backToDash':
+      G.currentMatch = null;
+      G.screen = 'DASHBOARD';
+      render();
+      break;
+
+    case 'resumeMatch':
+      G.halftimeDone = true;
+      G.matchMinute = 45;
+      render();
+      runMatchTick();
+      break;
+
+    case 'continue':
+      continueAfterMatch();
+      break;
+
+    case 'restart':
+      Object.assign(G, {
+        screen:'TITLE', selectedTeamIdx:null, teams:[], groups:[[],[],[],[],[],[],[],[]],
+        groupMatches:[], groupMatchday:0, bracket:{R16:[],QF:[],SF:[],FINAL:[]},
+        stage:'GROUP', currentMatch:null, matchTimer:null, matchEvents:[], matchStats:null,
+        matchMinute:0, matchHalf:1, halftimeDone:false, subsRemaining:3, subsModal:false,
+        selectedSubOut:null, topScorers:{}, playerRecord:{w:0,d:0,l:0,gf:0,ga:0}, otherResults:[],
+        penaltyShootout:null,
+      });
+      render();
+      break;
+  }
+}
+
+// ============================
+// INIT
+// ============================
+render();
+</script>
+</body>
+</html>
